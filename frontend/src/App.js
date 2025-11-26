@@ -1,52 +1,70 @@
-import { useEffect } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import { BrowserRouter, Routes, Route, Link, useLocation } from "react-router-dom";
+import { Toaster } from "@/components/ui/sonner";
+import { Leaf, Building2, Wallet, Send, History, LayoutDashboard, Plus } from "lucide-react";
+import Dashboard from "@/pages/Dashboard";
+import Companies from "@/pages/Companies";
+import Accounts from "@/pages/Accounts";
+import Issuance from "@/pages/Issuance";
+import Transfers from "@/pages/Transfers";
+import Transactions from "@/pages/Transactions";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+const navItems = [
+  { path: "/", label: "Dashboard", icon: LayoutDashboard },
+  { path: "/companies", label: "Companies", icon: Building2 },
+  { path: "/accounts", label: "Accounts", icon: Wallet },
+  { path: "/issuance", label: "Issuance", icon: Plus },
+  { path: "/transfers", label: "Transfers", icon: Send },
+  { path: "/transactions", label: "Transactions", icon: History },
+];
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
+const Sidebar = () => {
+  const location = useLocation();
+  
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
+    <aside className="sidebar" data-testid="sidebar">
+      <div className="sidebar-header">
+        <Leaf className="sidebar-logo" />
+        <span className="sidebar-title">Carbon Registry</span>
+      </div>
+      <nav className="sidebar-nav">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = location.pathname === item.path;
+          return (
+            <Link
+              key={item.path}
+              to={item.path}
+              className={`nav-item ${isActive ? 'active' : ''}`}
+              data-testid={`nav-${item.label.toLowerCase()}`}
+            >
+              <Icon size={20} />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </aside>
   );
 };
 
 function App() {
   return (
-    <div className="App">
+    <div className="app-container">
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
+        <Sidebar />
+        <main className="main-content">
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/companies" element={<Companies />} />
+            <Route path="/accounts" element={<Accounts />} />
+            <Route path="/issuance" element={<Issuance />} />
+            <Route path="/transfers" element={<Transfers />} />
+            <Route path="/transactions" element={<Transactions />} />
+          </Routes>
+        </main>
       </BrowserRouter>
+      <Toaster position="top-right" richColors />
     </div>
   );
 }
